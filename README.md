@@ -11,7 +11,7 @@ Value and RAP differences are from **your** side of each trade. The extension re
 3. Choose **Load unpacked** and select this repository folder.
 4. Sign in to Roblox, then open a trade page or a user's trade window. The panel appears on the right. Use **×** to collapse it and **↻** to refresh.
 
-There is no build step and no package installation. Run `node --test` if you want to check the data handling and request path.
+There is no build step and no package installation.
 
 ## Read-only design
 
