@@ -1,60 +1,61 @@
 (() => {
   const host = document.createElement("div");
   host.id = "romemory-root";
+  host.hidden = true;
   const shadow = host.attachShadow({ mode: "closed" });
   shadow.innerHTML = `
     <style>
       :host {
         display: block;
-        max-width: 620px;
-        margin: 30px 0 36px;
         color: #f7f7f8;
-        font: 14px/1.4 Arial, sans-serif;
-        --rm-line: #393b42;
-        --rm-card: #202127;
-        --rm-tile: #303139;
-        --rm-muted: #b8bbc5;
+        font-size: 14px;
+        line-height: 1.4;
+        --rm-line: #3c3e44;
+        --rm-card: #2d2f30;
+        --rm-tile: #3a3c43;
+        --rm-muted: #b9bcc5;
       }
       :host([hidden]) { display: none; }
       :host([data-light="true"]) {
         color: #24262c;
         --rm-line: #d8dbe2;
-        --rm-card: #f2f3f5;
+        --rm-card: #dee1e3;
         --rm-tile: #e5e7eb;
         --rm-muted: #626775;
       }
       * { box-sizing: border-box; }
       button { font: inherit; cursor: pointer; }
-      .shell { border-top: 1px solid var(--rm-line); padding-top: 19px; }
+      .shell { width: 100%; }
+      :host([data-place="bottom"]) .shell { border-top: 1px solid var(--rm-line); padding-top: 18px; }
       .heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
       .tag { color: var(--rm-muted); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-      h2 { margin: 3px 0 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: inherit; }
+      h2 { margin: 3px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700; color: inherit; }
       .subtitle { margin: 5px 0 0; color: var(--rm-muted); font-size: 12px; }
       .controls { display: flex; gap: 8px; flex: none; }
-      .controls button { border: 1px solid var(--rm-line); border-radius: 8px; padding: 6px 10px; background: var(--rm-card); color: inherit; }
+      .controls button { border: 0; border-radius: 0; padding: 6px 9px; background: var(--rm-card); color: inherit; }
       .controls button:hover { filter: brightness(1.2); }
       .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 12px; }
-      .list { max-height: 650px; overflow-y: auto; padding-right: 5px; }
-      .card { margin: 0 0 9px; border: 1px solid var(--rm-line); border-radius: 10px; background: var(--rm-card); overflow: hidden; }
+      .list { max-height: min(720px, calc(100vh - 230px)); overflow-y: auto; padding-right: 5px; }
+      .card { margin: 0 0 8px; background: var(--rm-card); overflow: hidden; }
       .card > summary { display: block; padding: 12px 14px; cursor: pointer; list-style: none; }
       .card > summary::-webkit-details-marker { display: none; }
       .card > summary:hover { filter: brightness(1.08); }
       .cardTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .badge { border-radius: 4px; padding: 3px 6px; background: #41434c; color: #fff; font-size: 11px; font-weight: 700; }
+      .badge { padding: 3px 6px; background: #41434c; color: #fff; font-size: 11px; font-weight: 700; }
       .badge.completed { background: #175e42; color: #b5f5d1; }
       .badge.declined, .badge.expired { background: #703b3c; color: #ffe0df; }
       .badge.countered { background: #695423; color: #fff1bd; }
       time { color: var(--rm-muted); font-size: 11px; }
-      .metrics { display: flex; gap: 15px; margin: 8px 0 11px; font-size: 12px; font-weight: 700; }
-      .metric { color: var(--rm-muted); }
-      .metric.win { color: #6dd49a; }
-      .metric.loss { color: #f0807d; }
-      :host([data-light="true"]) .metric.win { color: #147b4a; }
-      :host([data-light="true"]) .metric.loss { color: #b73131; }
+      .metrics { display: flex; gap: 8px; margin: 9px 0 12px; font-size: 12px; font-weight: 700; }
+      .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 28px; padding: 3px 5px; background: var(--rm-tile); color: inherit; white-space: nowrap; }
+      .metric svg { flex: none; width: 18px; height: 18px; margin-right: 2px; }
+      .metric.win svg { color: #20d742; }
+      .metric.loss svg { color: #d72020; transform: rotate(180deg); }
+      .metricText { overflow: hidden; text-overflow: ellipsis; }
       .preview { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       .sideLabel { margin-bottom: 6px; color: var(--rm-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
       .tiles { display: flex; align-items: center; gap: 4px; min-height: 46px; }
-      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: 43px; height: 43px; border-radius: 6px; background: var(--rm-tile); color: var(--rm-muted); font-size: 11px; overflow: hidden; }
+      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: 43px; height: 43px; background: var(--rm-tile); color: var(--rm-muted); font-size: 11px; overflow: hidden; }
       .thumb img { width: 100%; height: 100%; object-fit: contain; }
       .extra { color: var(--rm-muted); font-size: 11px; white-space: nowrap; }
       .hint { display: block; margin-top: 10px; color: var(--rm-muted); font-size: 11px; }
@@ -70,9 +71,10 @@
       .tradeId { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--rm-line); color: var(--rm-muted); font-size: 11px; }
       .note { margin: 11px 0 0; color: var(--rm-muted); font-size: 11px; }
       [hidden] { display: none !important; }
+      :host([data-compact="true"]) .heading { flex-wrap: wrap; }
+      :host([data-compact="true"]) .preview, :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
       @media (max-width: 520px) {
         .heading { flex-wrap: wrap; }
-        .preview, .expanded { grid-template-columns: 1fr; }
       }
     </style>
     <section class="shell" aria-label="RoMemory trade history">
@@ -128,19 +130,38 @@
   }
 
   function mount() {
-    const selectors = [
-      "#trades-web-app .trades-list-detail",
-      "#trades-web-app .trade-list-detail",
-      "#trades-web-app .trade-request-window",
-      "#trades-web-app .trade-list-detail-offer"
-    ];
-    const target = selectors.flatMap(selector => [...document.querySelectorAll(selector)])
+    const app = document.querySelector("#trades-web-app");
+    const counter = app?.querySelector(".trade-request-react");
+    const countering = !!counter?.getClientRects().length;
+    const target = countering ? counter : [
+      ".trades-list-detail", ".trade-list-detail", ".trade-list-detail-offer"
+    ].flatMap(selector => [...(app?.querySelectorAll(selector) ?? [])])
       .find(node => node.getClientRects().length && !node.closest(".trade-row"));
     if (!target) {
       host.remove();
       return;
     }
-    if (host.parentElement !== target) target.append(host);
+    const rect = target.getBoundingClientRect();
+    const offers = [...target.querySelectorAll(".trade-list-detail-offer, .trade-request-window-offer")]
+      .filter(node => node.getClientRects().length)
+      .map(node => node.getBoundingClientRect());
+    const left = offers.length && !countering ? Math.min(...offers.map(offer => offer.left)) : rect.left;
+    const right = offers.length && !countering ? Math.max(...offers.map(offer => offer.right)) : rect.right;
+    const sideLeft = right + 24;
+    const sideWidth = Math.min(520, window.innerWidth - sideLeft - 24);
+    const beside = !countering && sideWidth >= 340;
+    const width = beside ? sideWidth : Math.min(700, Math.max(right - left, rect.width), window.innerWidth - left - 24);
+    const x = beside ? sideLeft : left;
+    const y = beside ? rect.top : rect.bottom + 22;
+    if (host.parentElement !== document.body) document.body.append(host);
+    host.style.position = "absolute";
+    host.style.left = Math.round(x + window.scrollX) + "px";
+    host.style.top = Math.round(y + window.scrollY) + "px";
+    host.style.width = Math.max(280, Math.round(width)) + "px";
+    host.style.zIndex = "10";
+    host.dataset.place = beside ? "side" : "bottom";
+    host.dataset.compact = width < 370 ? "true" : "false";
+    host.style.fontFamily = getComputedStyle(target).fontFamily;
     const color = getComputedStyle(target).color.match(/\d+/g)?.slice(0, 3).map(Number);
     host.dataset.light = color && color.reduce((sum, channel) => sum + channel, 0) < 390 ? "true" : "false";
   }
@@ -184,6 +205,27 @@
 
   function badgeClass(label) {
     return ["completed", "declined", "expired", "countered"].includes(label.toLowerCase()) ? label.toLowerCase() : "";
+  }
+
+  function statusText(entry) {
+    const actor = entry.actorId === myId ? "you"
+      : entry.actorId === entry.partnerId ? "@" + entry.partnerName
+      : null;
+    if (actor && ["Completed", "Declined", "Countered"].includes(entry.label)) {
+      return entry.label + " by " + actor;
+    }
+    if (entry.label === "Completed") return "Completed with @" + entry.partnerName;
+    if (entry.label === "Sent") return "Sent by you";
+    if (entry.label === "Received") return "Received from @" + entry.partnerName;
+    return entry.label;
+  }
+
+  function setStatusBadge(entry) {
+    entry.ui.badge.className = "badge " + badgeClass(entry.label);
+    entry.ui.badge.textContent = statusText(entry);
+    entry.ui.badge.title = !entry.actorId && ["Declined", "Countered"].includes(entry.label)
+      ? "Roblox did not say who took this action."
+      : "";
   }
 
   function thumb(item) {
@@ -232,12 +274,12 @@
     const card = el("details", "card");
     const summary = el("summary");
     const top = el("div", "cardTop");
-    const badge = el("span", "badge " + badgeClass(entry.label), entry.label);
+    const badge = el("span", "badge " + badgeClass(entry.label), statusText(entry));
     top.append(badge, el("time", "", dateText(entry)));
     const metrics = el("div", "metrics");
-    const value = el("span", "metric", "Value —");
     const rap = el("span", "metric", "RAP —");
-    metrics.append(value, rap);
+    const value = el("span", "metric", "Value —");
+    metrics.append(rap, value);
     const preview = el("div", "preview");
     const gave = el("div");
     const got = el("div");
@@ -257,6 +299,7 @@
     expanded.append(gaveColumn, gotColumn, el("div", "tradeId", "Trade #" + entry.id));
     card.append(summary, expanded);
     entry.ui = { card, badge, value, rap, gavePreview, gotPreview, gaveFull, gotFull };
+    setStatusBadge(entry);
     renderOffer(entry, "gave");
     renderOffer(entry, "got");
     return card;
@@ -270,21 +313,35 @@
     count.textContent = entries.size + " past trade" + (entries.size === 1 ? "" : "s");
   }
 
-  function paintMetric(node, label, value) {
-    node.textContent = label + " " + deltaText(value);
+  function paintMetric(node, label, value, percent) {
     node.className = "metric" + (value == null || value === 0 ? "" : value > 0 ? " win" : " loss");
+    const parts = [];
+    if (value && Number.isFinite(value)) {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("d", "M15 20H9v-8H4.16L12 4.16L19.84 12H15v8Z");
+      icon.append(path);
+      parts.push(icon);
+    }
+    const amount = value === 0 ? "=" : deltaText(value);
+    const percentage = percent == null ? "" : " (" + (percent > 0 ? "+" : "") + percent + "%)";
+    parts.push(el("span", "metricText", amount + " " + label + percentage));
+    node.replaceChildren(...parts);
   }
 
   function paintDetails(entry, data) {
     if (data.label) {
       entry.label = data.label;
-      entry.ui.badge.className = "badge " + badgeClass(data.label);
-      entry.ui.badge.textContent = data.label;
     }
+    entry.actorId = data.actorId;
+    setStatusBadge(entry);
     if (!data.score) return;
     entry.score = data.score;
-    paintMetric(entry.ui.value, "Value", data.score.valueDelta);
-    paintMetric(entry.ui.rap, "RAP", data.score.rapDelta);
+    paintMetric(entry.ui.value, "Value", data.score.valueDelta, data.score.valuePercent);
+    paintMetric(entry.ui.rap, "RAP", data.score.rapDelta, data.score.rapPercent);
     renderOffer(entry, "gave");
     renderOffer(entry, "got");
   }
@@ -327,8 +384,15 @@
     redraw();
     partnerName.textContent = "Trader #" + partnerId;
     showStatus("Scanning your trade history…");
+    let partnerUsername = "";
     call({ type: "profile", partnerId }).then(profile => {
-      if (thisRun === run) partnerName.textContent = profile.name;
+      if (thisRun !== run) return;
+      partnerName.textContent = profile.name;
+      partnerUsername = profile.username;
+      for (const entry of entries.values()) {
+        entry.partnerName = partnerUsername;
+        setStatusBadge(entry);
+      }
     }).catch(() => {});
 
     let checked = 0;
@@ -344,7 +408,9 @@
           if (thisRun !== run) return;
           checked += page.checked;
           for (const trade of page.trades) {
-            if (trade.id !== activeTradeId && !entries.has(trade.id)) entries.set(trade.id, trade);
+            if (trade.id !== activeTradeId && !entries.has(trade.id)) entries.set(trade.id, {
+              ...trade, partnerId, partnerName: partnerUsername || trade.partnerName
+            });
           }
           redraw();
           showStatus("Checked " + number.format(checked) + " trades · " + entries.size + " with this trader…");
@@ -468,6 +534,8 @@
     event.currentTarget.setAttribute("aria-expanded", String(!body.hidden));
   });
   new MutationObserver(scheduleDetect).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", scheduleDetect);
+  window.addEventListener("scroll", scheduleDetect, { passive: true });
   let lastUrl = location.href;
   setInterval(() => {
     if (location.href !== lastUrl) {

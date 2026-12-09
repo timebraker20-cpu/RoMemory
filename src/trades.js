@@ -45,6 +45,22 @@ export function getOffers(detail) {
     : [detail?.participantAOffer, detail?.participantBOffer].filter(Boolean);
 }
 
+export function tradeActorId(detail) {
+  const status = tradeLabel({ status: detail?.status, bucket: "inactive" }).toLowerCase();
+  const specific = status === "declined" ? detail?.declinedByUserId ?? detail?.declinedBy?.id
+    : status === "completed" ? detail?.acceptedByUserId ?? detail?.acceptedBy?.id
+    : status === "countered" ? detail?.counteredByUserId ?? detail?.counteredBy?.id
+    : null;
+  const id = Number(specific ?? detail?.statusChangedByUserId ?? detail?.statusChangedBy?.id);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+export function gainPercent(gave, got) {
+  return Number.isFinite(gave) && gave > 0 && Number.isFinite(got)
+    ? Math.round((got - gave) / gave * 100)
+    : null;
+}
+
 function itemEntry(item, catalog) {
   const id = Number(item?.assetId ?? item?.itemTarget?.targetId);
   const type = item?.itemType ?? item?.assetType ?? item?.itemTarget?.itemType;
@@ -105,6 +121,8 @@ export function scoreTrade(detail, myId, catalog) {
     gave,
     got,
     valueDelta: gave.value === null || got.value === null ? null : got.value - gave.value,
-    rapDelta: gave.rap === null || got.rap === null ? null : got.rap - gave.rap
+    rapDelta: gave.rap === null || got.rap === null ? null : got.rap - gave.rap,
+    valuePercent: gainPercent(gave.value, got.value),
+    rapPercent: gainPercent(gave.rap, got.rap)
   };
 }

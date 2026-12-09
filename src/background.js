@@ -1,4 +1,4 @@
-import { otherUserId, scoreTrade, tradeLabel, tradeTime, TRADE_TYPES } from "./trades.js";
+import { otherUserId, scoreTrade, tradeActorId, tradeLabel, tradeTime, TRADE_TYPES } from "./trades.js";
 
 let catalogCache = null;
 let catalogUntil = 0;
@@ -81,7 +81,7 @@ async function handle(message) {
     const id = validId(message.partnerId);
     if (!id) throw new Error("Invalid user ID.");
     const user = await readJson(`https://users.roblox.com/v1/users/${id}`);
-    return { name: user.displayName ?? user.name ?? `Trader #${id}` };
+    return { name: user.displayName ?? user.name ?? `Trader #${id}`, username: user.name ?? `Trader${id}` };
   }
 
   if (message.type === "partnerFromTrade") {
@@ -159,6 +159,7 @@ async function handle(message) {
     return {
       score: scoreTrade(detail, me.id, values),
       label: tradeLabel({ status: detail.status, bucket: message.bucket }),
+      actorId: tradeActorId(detail),
       valuesAvailable: !!values
     };
   }
