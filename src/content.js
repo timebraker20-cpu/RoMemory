@@ -8,12 +8,13 @@
       :host {
         display: block;
         color: #f7f7f8;
-        font-size: 15px;
+        font-size: clamp(14px, .9vw, 16px);
         line-height: 1.4;
         --rm-line: #3c3e44;
         --rm-card: #2d2f30;
         --rm-tile: #3a3c43;
         --rm-muted: #b9bcc5;
+        --rm-item-width: 118px;
       }
       :host([hidden]) { display: none; }
       :host([data-light="true"]) {
@@ -46,19 +47,19 @@
       .badge.declined, .badge.expired { background: #703b3c; color: #ffe0df; }
       .badge.countered { background: #695423; color: #fff1bd; }
       time { color: var(--rm-muted); font-size: 12px; }
-      .metrics { display: flex; gap: 8px; margin: 12px 0 15px; font-size: 14px; font-weight: 700; }
-      .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 36px; padding: 5px 6px; background: var(--rm-tile); color: inherit; white-space: nowrap; }
-      .metric svg { flex: none; width: 20px; height: 20px; margin-right: 3px; }
+      .metrics { display: flex; gap: 8px; margin: 12px 0 15px; font-size: clamp(16px, 1vw, 20px); font-weight: 400; }
+      .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 38px; padding: 5px 7px; background: var(--rm-tile); color: inherit; text-align: center; }
+      .metric svg { flex: none; width: 24px; height: 24px; margin-right: 3px; }
       .metric.win svg { color: #20d742; }
       .metric.loss svg { color: #d72020; transform: rotate(180deg); }
-      .metricText { overflow: hidden; text-overflow: ellipsis; }
+      .metricText { font-weight: 400; overflow-wrap: anywhere; }
       .preview { display: flex; flex-direction: column; gap: 14px; }
       .sideLabel { margin-bottom: 7px; color: var(--rm-muted); font-size: 14px; font-weight: 700; text-transform: uppercase; }
       .tiles { display: flex; align-items: stretch; gap: 8px; min-height: 80px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
-      .asset { flex: 0 0 118px; min-width: 0; }
-      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: 108px; height: 108px; background: var(--rm-tile); color: var(--rm-muted); font-size: 14px; overflow: hidden; }
-      .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; }
-      .assetPrice { display: flex; justify-content: space-between; gap: 3px; color: var(--rm-muted); font-size: 14px; white-space: nowrap; }
+      .asset { flex: 0 0 var(--rm-item-width); min-width: 0; }
+      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: calc(var(--rm-item-width) - 10px); height: calc(var(--rm-item-width) - 10px); background: var(--rm-tile); color: var(--rm-muted); font-size: 14px; overflow: hidden; }
+      .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: clamp(13px, .8vw, 15px); font-weight: 700; line-height: 1.25; }
+      .assetPrice { display: flex; justify-content: space-between; gap: 3px; color: var(--rm-muted); font-size: clamp(13px, .75vw, 15px); white-space: nowrap; }
       .assetPrice strong { color: inherit; font-weight: 700; }
       .assetPrice.roli strong { color: #42bfff; }
       :host([data-light="true"]) .assetPrice.roli strong { color: #006ea7; }
@@ -80,6 +81,7 @@
       [hidden] { display: none !important; }
       :host([data-compact="true"]) .heading { flex-wrap: wrap; }
       :host([data-compact="true"]) .controls { width: 100%; justify-content: flex-end; }
+      :host([data-compact="true"]) .metrics { flex-direction: column; }
       :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
       @media (max-width: 520px) {
         .heading { flex-wrap: wrap; }
@@ -155,17 +157,21 @@
       .map(node => node.getBoundingClientRect());
     const left = offers.length && !countering ? Math.min(...offers.map(offer => offer.left)) : rect.left;
     const right = offers.length && !countering ? Math.max(...offers.map(offer => offer.right)) : rect.right;
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
     const sideLeft = right + 16;
-    const sideWidth = Math.min(580, window.innerWidth - sideLeft - 12);
-    const beside = !countering && sideWidth >= 340;
-    const width = beside ? sideWidth : Math.min(700, Math.max(right - left, rect.width), window.innerWidth - left - 24);
-    const x = beside ? sideLeft : left;
+    const sideWidth = Math.min(580, viewportWidth - sideLeft - 16);
+    const beside = !countering && sideWidth >= 480;
+    const bottomLeft = Math.max(16, Math.min(left, viewportWidth - 776));
+    const x = beside ? sideLeft : bottomLeft;
+    const width = beside ? sideWidth : Math.min(760, viewportWidth - bottomLeft - 16);
     const y = beside ? rect.top : rect.bottom + 22;
+    // keep this out of the roblox layout so it doesnt squish the trade pane
     if (host.parentElement !== document.body) document.body.append(host);
     host.style.position = "absolute";
     host.style.left = Math.round(x + window.scrollX) + "px";
     host.style.top = Math.round(y + window.scrollY) + "px";
-    host.style.width = Math.max(280, Math.round(width)) + "px";
+    host.style.width = Math.max(0, Math.round(width)) + "px";
+    host.style.setProperty("--rm-item-width", Math.max(96, Math.min(150, Math.floor((width - 60) / 4))) + "px");
     host.style.zIndex = "10";
     host.dataset.place = beside ? "side" : "bottom";
     host.dataset.compact = width < 520 ? "true" : "false";

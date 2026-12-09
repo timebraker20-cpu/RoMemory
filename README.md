@@ -5,7 +5,7 @@
 1. Open `chrome://extensions`, `edge://extensions`, or `opera://extensions`.
 2. Enable Developer mode.
 3. Click **Load unpacked** and pick this folder.
-4. Sign in to Roblox and open a trade page. Your history shows beside past trade details when there is room, or below the trade when countering. Use **Hide** or **Refresh** at the top of that section.
+4. Sign in to Roblox and open a trade page. Your history shows beside past trade details when there is room, or below the trade on smaller screens and while countering. Use **Hide** or **Refresh** at the top of that section.
 
 No build step needed.
 
