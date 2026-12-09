@@ -59,7 +59,7 @@ function amount(value) {
 }
 
 function scoreOffer(offer, catalog) {
-  // a missing price shouldn't turn into a fake 0 and make a trade look like a win
+  // missing price shouldnt count as 0 or it makes a fake win
   const items = Array.isArray(offer.userAssets) ? offer.userAssets : Array.isArray(offer.items) ? offer.items : [];
   let value = 0;
   let rap = 0;

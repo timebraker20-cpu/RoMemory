@@ -98,7 +98,7 @@
   }
 
   function selectedPartner() {
-    // roblox swaps this pane around a lot, so check the visible profile links
+    // roblox swaps this pane a lot so just check whats visible
     const anchors = document.querySelectorAll("#trades-web-app .trades-list-detail a[href*='/users/'], #trades-web-app .trade-list-detail-offer a[href*='/users/'], #trades-web-app .trade-request-window-offer a[href*='/users/'], #trades-web-app .trade-row.selected a[href*='/users/'], #trades-web-app .trade-row.active a[href*='/users/']");
     for (const anchor of anchors) {
       if (!anchor.getClientRects().length) continue;
@@ -314,7 +314,7 @@
   }
 
   function scheduleDetect() {
-    // react can move a bunch of nodes at once, one check is enough
+    // react moves a bunch of nodes at once so one check is enough
     if (timer) return;
     timer = setTimeout(() => {
       timer = null;
