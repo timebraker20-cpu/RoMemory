@@ -80,8 +80,21 @@ async function handle(message) {
   if (message.type === "profile") {
     const id = validId(message.partnerId);
     if (!id) throw new Error("Invalid user ID.");
-    const user = await readJson(`https://users.roblox.com/v1/users/${id}`);
-    return { name: user.displayName ?? user.name ?? `Trader #${id}`, username: user.name ?? `Trader${id}` };
+    const avatar = new URL("https://thumbnails.roblox.com/v1/users/avatar-headshot");
+    avatar.searchParams.set("userIds", String(id));
+    avatar.searchParams.set("size", "48x48");
+    avatar.searchParams.set("format", "Png");
+    avatar.searchParams.set("isCircular", "false");
+    const [user, image] = await Promise.all([
+      readJson(`https://users.roblox.com/v1/users/${id}`),
+      readJson(avatar.toString(), "omit").catch(() => null)
+    ]);
+    const imageUrl = image?.data?.find(entry => Number(entry.targetId) === id && entry.state === "Completed")?.imageUrl;
+    return {
+      name: user.displayName ?? user.name ?? `Trader #${id}`,
+      username: user.name ?? `Trader${id}`,
+      avatarUrl: /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//i.test(imageUrl) ? imageUrl : null
+    };
   }
 
   if (message.type === "partnerFromTrade") {

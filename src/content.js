@@ -36,6 +36,25 @@
       .controls button { border: 0; border-radius: 0; padding: 7px 10px; background: var(--rm-card); color: inherit; font-size: 13px; }
       .controls button:hover { filter: brightness(1.2); }
       .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 13px; }
+      .historyList { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
+      .historyRow { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 67px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--rm-line); background: transparent; color: inherit; text-align: left; }
+      .historyRow:hover, .historyRow:focus-visible { background: var(--rm-card); outline: none; }
+      .avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: var(--rm-tile); color: var(--rm-muted); font-weight: 700; }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .rowPerson { flex: 1; min-width: 0; }
+      .rowName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+      .rowStatus { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 5px; border-radius: 7px; background: #454750; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.2; vertical-align: middle; }
+      .rowStatus.completed { background: #247d54; }
+      .rowStatus.declined, .rowStatus.expired { background: #a34d50; }
+      .rowStatus.countered { background: #866e2e; }
+      .rowRight { flex: none; min-width: 82px; text-align: right; }
+      .rowTime { display: block; margin-bottom: 3px; font-size: 11px; }
+      .rowValues { display: flex; align-items: stretch; justify-content: flex-end; gap: 6px; }
+      .rowBar { flex: none; width: 10px; min-height: 38px; border-radius: 6px 0 0 0; background: #72757d; }
+      .rowBar.win { background: #20d742; }
+      .rowBar.loss { background: #d72020; }
+      .rowAmounts { display: flex; flex-direction: column; min-width: 58px; font-size: 13px; font-weight: 700; line-height: 19px; }
+      .rowAmounts span + span { border-top: 1px solid var(--rm-line); }
       .list { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
       .card { margin: 0 0 8px; background: var(--rm-card); overflow: hidden; }
       .card > summary { display: block; padding: 15px; cursor: pointer; list-style: none; }
@@ -61,7 +80,7 @@
       .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: clamp(13px, .8vw, 15px); font-weight: 700; line-height: 1.25; }
       .assetPrice { display: flex; align-items: center; gap: 4px; color: inherit; font-size: clamp(13px, .75vw, 15px); white-space: nowrap; }
       .assetPrice strong { color: inherit; font-weight: 700; }
-      .assetPrice svg { display: block; flex: none; width: 16px; height: 16px; }
+      .assetPrice .symbol { display: block; flex: none; width: 16px; height: 16px; }
       .assetPrice .symbol.roli { color: #0084dd; }
       .roliLink { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; margin-left: 1px; color: inherit; }
       .roliLink:hover { opacity: .65; }
@@ -80,7 +99,6 @@
       .itemPrices { color: var(--rm-muted); font-size: 12px; }
       .robux { display: inline-block; margin-top: 5px; color: var(--rm-muted); font-size: 13px; }
       .tradeId { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--rm-line); color: var(--rm-muted); font-size: 12px; }
-      .note { margin: 11px 0 0; color: var(--rm-muted); font-size: 12px; }
       [hidden] { display: none !important; }
       :host([data-compact="true"]) .heading { flex-wrap: wrap; }
       :host([data-compact="true"]) .controls { width: 100%; justify-content: flex-end; }
@@ -93,17 +111,18 @@
     <section class="shell" aria-label="RoMemory trade history">
       <div class="heading">
         <div><div class="tag">RoMemory</div><h2>Previous trades with <span class="partner">this trader</span></h2><p class="subtitle"><span class="count">0 trades</span> · newest first</p></div>
-        <div class="controls"><button class="refresh" type="button" title="Refresh history">↻ Refresh</button><button class="toggle" type="button" aria-expanded="true">Hide</button></div>
+        <div class="controls"><button class="openAll" type="button">Open all trades</button><button class="toggle" type="button" aria-expanded="true">Hide</button></div>
       </div>
       <div class="body">
         <div class="status" role="status">Finding the current trader…</div>
-        <div class="list"></div>
-        <p class="note">RAP = Roblox · Roli = Rolimons · Robux before fees</p>
+        <div class="historyList"></div>
+        <div class="list" hidden></div>
       </div>
     </section>`;
 
   const $ = selector => shadow.querySelector(selector);
   const list = $(".list");
+  const historyList = $(".historyList");
   const status = $(".status");
   const count = $(".count");
   const partnerName = $(".partner");
@@ -120,6 +139,10 @@
   let detecting = false;
   let detectAgain = false;
   let detectAgainFresh = false;
+  let viewMode = "list";
+  let selectedHistoryId = null;
+  let partnerAvatarUrl = null;
+  let robuxSprite = null;
 
   function call(message) {
     return new Promise((resolve, reject) => {
@@ -224,7 +247,45 @@
     return value == null ? "—" : number.format(value);
   }
 
+  function getRobuxSprite() {
+    if (robuxSprite !== null) return robuxSprite || null;
+    let source = document.querySelector("#trades-web-app .icon-robux-16x16:not(.icon-rolimons), #trades-web-app .icon-robux-white-16x16");
+    const temporary = !source;
+    if (!source) {
+      source = el("span", "icon-robux-16x16");
+      source.style.position = "absolute";
+      source.style.visibility = "hidden";
+      document.body.append(source);
+    }
+    const style = getComputedStyle(source);
+    const image = style.backgroundImage;
+    const mask = style.maskImage;
+    if ((image && image !== "none") || (mask && mask !== "none")) {
+      robuxSprite = {
+        backgroundImage: image,
+        backgroundPosition: style.backgroundPosition,
+        backgroundSize: style.backgroundSize,
+        backgroundRepeat: style.backgroundRepeat,
+        backgroundColor: style.backgroundColor,
+        maskImage: mask,
+        maskPosition: style.maskPosition,
+        maskSize: style.maskSize,
+        maskRepeat: style.maskRepeat
+      };
+    } else robuxSprite = false;
+    if (temporary) source.remove();
+    return robuxSprite;
+  }
+
   function symbol(kind) {
+    if (kind === "robux") {
+      const sprite = getRobuxSprite();
+      if (sprite) {
+        const icon = el("span", "symbol robuxIcon");
+        Object.assign(icon.style, sprite);
+        return icon;
+      }
+    }
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 16 16");
     svg.setAttribute("aria-hidden", "true");
@@ -396,15 +457,101 @@
     setSideHeadings(entry);
     renderOffer(entry, "gave");
     renderOffer(entry, "got");
+    if (entry.score) {
+      paintMetric(value, "Value", entry.score.valueDelta, entry.score.valuePercent);
+      paintMetric(rap, "RAP", entry.score.rapDelta, entry.score.rapPercent);
+    }
     return card;
+  }
+
+  function relativeAge(entry) {
+    if (!entry.timestamp) return "Unknown";
+    const hours = Math.max(0, Math.floor((Date.now() - entry.timestamp) / 3600000));
+    if (hours < 1) return "Just now";
+    if (hours < 24) return hours + " hour" + (hours === 1 ? "" : "s");
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days + " day" + (days === 1 ? "" : "s");
+    const months = Math.floor(days / 30);
+    if (months < 12) return months + " month" + (months === 1 ? "" : "s");
+    const years = Math.floor(days / 365);
+    return years + " year" + (years === 1 ? "" : "s");
+  }
+
+  function paintRow(entry) {
+    const ui = entry.rowUi;
+    if (!ui) return;
+    ui.name.textContent = entry.partnerName || "Trader";
+    ui.status.textContent = statusText(entry);
+    ui.status.className = "rowStatus " + badgeClass(entry.label);
+    ui.time.textContent = relativeAge(entry);
+    ui.avatar.replaceChildren();
+    if (partnerAvatarUrl) {
+      const image = el("img");
+      image.src = partnerAvatarUrl;
+      image.alt = "";
+      ui.avatar.append(image);
+    } else ui.avatar.textContent = (entry.partnerName || "?").slice(0, 1).toUpperCase();
+    const gave = entry.score?.gave.value;
+    const got = entry.score?.got.value;
+    ui.gave.textContent = priceText(gave);
+    ui.got.textContent = priceText(got);
+    ui.bar.className = "rowBar" + (gave == null || got == null || gave === got ? "" : got > gave ? " win" : " loss");
+    ui.row.title = statusText(entry) + " · " + dateText(entry) + " · open trade details";
+  }
+
+  function makeRow(entry) {
+    const row = el("button", "historyRow");
+    row.type = "button";
+    const avatar = el("span", "avatar");
+    const person = el("span", "rowPerson");
+    const name = el("span", "rowName");
+    const badge = el("span", "rowStatus");
+    person.append(name, badge);
+    const right = el("span", "rowRight");
+    const time = el("span", "rowTime");
+    const values = el("span", "rowValues");
+    const bar = el("span", "rowBar");
+    const amounts = el("span", "rowAmounts");
+    const gave = el("span");
+    const got = el("span");
+    amounts.append(gave, got);
+    values.append(bar, amounts);
+    right.append(time, values);
+    row.append(avatar, person, right);
+    row.addEventListener("click", () => {
+      selectedHistoryId = entry.id;
+      viewMode = "single";
+      updateView();
+      list.scrollTop = 0;
+    });
+    entry.rowUi = { row, avatar, name, status: badge, time, bar, gave, got };
+    paintRow(entry);
+    return row;
+  }
+
+  function updateView() {
+    const showingList = viewMode === "list";
+    historyList.hidden = !showingList;
+    list.hidden = showingList;
+    const button = $(".openAll");
+    button.textContent = showingList ? "Open all trades" : "Show trade list";
+    button.setAttribute("aria-pressed", String(!showingList));
+    if (!showingList) {
+      const ordered = [...entries.values()].sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
+      const visible = viewMode === "single" ? ordered.filter(entry => entry.id === selectedHistoryId) : ordered;
+      const fragment = document.createDocumentFragment();
+      for (const entry of visible) fragment.append(entry.ui?.card ?? makeEntry(entry));
+      list.replaceChildren(fragment);
+    }
   }
 
   function redraw() {
     const ordered = [...entries.values()].sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
     const fragment = document.createDocumentFragment();
-    for (const entry of ordered) fragment.append(entry.ui?.card ?? makeEntry(entry));
-    list.replaceChildren(fragment);
+    for (const entry of ordered) fragment.append(entry.rowUi?.row ?? makeRow(entry));
+    historyList.replaceChildren(fragment);
     count.textContent = entries.size + " past trade" + (entries.size === 1 ? "" : "s");
+    updateView();
   }
 
   function paintMetric(node, label, value, percent) {
@@ -431,10 +578,19 @@
       entry.label = data.label;
     }
     entry.actorId = data.actorId;
+    if (!data.score) {
+      paintRow(entry);
+      if (entry.ui) {
+        setStatusBadge(entry);
+        setSideHeadings(entry);
+      }
+      return;
+    }
+    entry.score = data.score;
+    paintRow(entry);
+    if (!entry.ui) return;
     setStatusBadge(entry);
     setSideHeadings(entry);
-    if (!data.score) return;
-    entry.score = data.score;
     paintMetric(entry.ui.value, "Value", data.score.valueDelta, data.score.valuePercent);
     paintMetric(entry.ui.rap, "RAP", data.score.rapDelta, data.score.rapPercent);
     renderOffer(entry, "gave");
@@ -465,7 +621,7 @@
     }
     if (thisRun !== run) return false;
     for (const entry of entries.values()) {
-      if (entry.score) {
+      if (entry.score && entry.ui) {
         renderOffer(entry, "gave");
         renderOffer(entry, "got");
       }
@@ -475,7 +631,11 @@
 
   async function loadHistory(partnerId, activeTradeId) {
     const thisRun = ++run;
+    viewMode = "list";
+    selectedHistoryId = null;
+    partnerAvatarUrl = null;
     entries.clear();
+    list.replaceChildren();
     redraw();
     partnerName.textContent = "Trader #" + partnerId;
     showStatus("Scanning your trade history…");
@@ -484,9 +644,11 @@
       if (thisRun !== run) return;
       partnerName.textContent = profile.name;
       partnerUsername = profile.username;
+      partnerAvatarUrl = profile.avatarUrl;
       for (const entry of entries.values()) {
         entry.partnerName = partnerUsername;
-        setStatusBadge(entry);
+        paintRow(entry);
+        if (entry.ui) setStatusBadge(entry);
       }
     }).catch(() => {});
 
@@ -539,8 +701,10 @@
         } catch {
           detailErrors++;
           if (thisRun === run) {
-            entry.ui.gavePreview.replaceChildren(el("span", "extra", "Details unavailable"));
-            entry.ui.gotPreview.replaceChildren();
+            if (entry.ui) {
+              entry.ui.gavePreview.replaceChildren(el("span", "extra", "Details unavailable"));
+              entry.ui.gotPreview.replaceChildren();
+            }
           }
         }
       }
@@ -621,7 +785,11 @@
     }, 250);
   }
 
-  $(".refresh").addEventListener("click", () => detectContext(true));
+  $(".openAll").addEventListener("click", () => {
+    viewMode = viewMode === "list" ? "all" : "list";
+    updateView();
+    list.scrollTop = 0;
+  });
   $(".toggle").addEventListener("click", event => {
     const body = $(".body");
     body.hidden = !body.hidden;
