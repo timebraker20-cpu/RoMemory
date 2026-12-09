@@ -47,22 +47,25 @@
       .badge.declined, .badge.expired { background: #703b3c; color: #ffe0df; }
       .badge.countered { background: #695423; color: #fff1bd; }
       time { color: var(--rm-muted); font-size: 12px; }
-      .metrics { display: flex; gap: 8px; margin: 12px 0 15px; font-size: clamp(16px, 1vw, 20px); font-weight: 400; }
+      .metrics { display: flex; gap: 8px; font-size: clamp(16px, 1vw, 20px); font-weight: 400; }
       .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 38px; padding: 5px 7px; background: var(--rm-tile); color: inherit; text-align: center; }
       .metric svg { flex: none; width: 24px; height: 24px; margin-right: 3px; }
       .metric.win svg { color: #20d742; }
       .metric.loss svg { color: #d72020; transform: rotate(180deg); }
       .metricText { font-weight: 400; overflow-wrap: anywhere; }
-      .preview { display: flex; flex-direction: column; gap: 14px; }
-      .sideLabel { margin-bottom: 7px; color: var(--rm-muted); font-size: 14px; font-weight: 700; text-transform: uppercase; }
+      .preview { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+      .sideLabel { margin-bottom: 9px; color: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; }
       .tiles { display: flex; align-items: stretch; gap: 8px; min-height: 80px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
       .asset { flex: 0 0 var(--rm-item-width); min-width: 0; }
       .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: calc(var(--rm-item-width) - 10px); height: calc(var(--rm-item-width) - 10px); background: var(--rm-tile); color: var(--rm-muted); font-size: 14px; overflow: hidden; }
       .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: clamp(13px, .8vw, 15px); font-weight: 700; line-height: 1.25; }
-      .assetPrice { display: flex; justify-content: space-between; gap: 3px; color: var(--rm-muted); font-size: clamp(13px, .75vw, 15px); white-space: nowrap; }
+      .assetPrice { display: flex; align-items: center; gap: 4px; color: inherit; font-size: clamp(13px, .75vw, 15px); white-space: nowrap; }
       .assetPrice strong { color: inherit; font-weight: 700; }
-      .assetPrice.roli strong { color: #42bfff; }
-      :host([data-light="true"]) .assetPrice.roli strong { color: #006ea7; }
+      .assetPrice svg { display: block; flex: none; width: 16px; height: 16px; }
+      .assetPrice .symbol.roli { color: #0084dd; }
+      .roliLink { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; margin-left: 1px; color: inherit; }
+      .roliLink:hover { opacity: .65; }
+      .roliLink:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
       .thumb img { width: 100%; height: 100%; object-fit: contain; }
       .thumb.cash { font-size: 28px; font-weight: 700; }
       .extra { color: var(--rm-muted); font-size: 13px; white-space: nowrap; }
@@ -81,7 +84,7 @@
       [hidden] { display: none !important; }
       :host([data-compact="true"]) .heading { flex-wrap: wrap; }
       :host([data-compact="true"]) .controls { width: 100%; justify-content: flex-end; }
-      :host([data-compact="true"]) .metrics { flex-direction: column; }
+      :host([data-compact="true"]) .metrics { font-size: 14px; }
       :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
       @media (max-width: 520px) {
         .heading { flex-wrap: wrap; }
@@ -221,6 +224,44 @@
     return value == null ? "—" : number.format(value);
   }
 
+  function symbol(kind) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("symbol", kind);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    if (kind === "roli") {
+      path.setAttribute("d", "M13.673 5.8788 2.7595.6486v4.7082l1.4069-.6757 2.4944 1.1954-3.9013 1.8696v3.7077l8.1365 3.8975-4.9946-5.748 7.7716-3.7245Z");
+      path.setAttribute("fill", "currentColor");
+    } else if (kind === "link") {
+      path.setAttribute("d", "M8.25 2.75h-5.5v10.5h10.5v-5.5m0-5-5.5 5.5m3-6.5h3.5v3.5");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.5");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+    } else {
+      path.setAttribute("d", "M8 1 14 4.5v7L8 15l-6-3.5v-7Zm0 2L3.8 5.5v5L8 13l4.2-2.5v-5ZM6 6h4v4H6Z");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("fill-rule", "evenodd");
+    }
+    svg.append(path);
+    return svg;
+  }
+
+  function rolimonsLink(item) {
+    if (!item.id) return null;
+    const link = el("a", "roliLink");
+    link.href = "https://www.rolimons.com/" + (item.bundle ? "bundle/" : "item/") + item.id;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = "Open on Rolimons";
+    link.setAttribute("aria-label", "Open " + item.name + " on Rolimons");
+    link.append(symbol("link"));
+    link.addEventListener("click", event => event.stopPropagation());
+    return link;
+  }
+
   function badgeClass(label) {
     return ["completed", "declined", "expired", "countered"].includes(label.toLowerCase()) ? label.toLowerCase() : "";
   }
@@ -236,6 +277,18 @@
     if (entry.label === "Sent") return "Sent by you";
     if (entry.label === "Received") return "Received from @" + entry.partnerName;
     return entry.label;
+  }
+
+  function sideHeading(entry, side) {
+    const finished = entry.label === "Completed";
+    const ended = ["Declined", "Expired", "Countered", "Inactive"].includes(entry.label);
+    if (side === "gave") return finished ? "Items you gave" : ended ? "Items you would have given" : "Items you will give";
+    return finished ? "Items you received" : ended ? "Items you would have received" : "Items you will receive";
+  }
+
+  function setSideHeadings(entry) {
+    entry.ui.gaveLabel.textContent = entry.ui.gaveFullLabel.textContent = sideHeading(entry, "gave");
+    entry.ui.gotLabel.textContent = entry.ui.gotFullLabel.textContent = sideHeading(entry, "got");
   }
 
   function setStatusBadge(entry) {
@@ -276,10 +329,14 @@
       card.title = item.name;
       const rap = el("div", "assetPrice");
       rap.title = "Roblox recent average price";
-      rap.append(el("span", "", "RAP"), el("strong", "", priceText(item.rap)));
+      rap.setAttribute("aria-label", "Roblox RAP: " + priceText(item.rap));
+      rap.append(symbol("robux"), el("strong", "", priceText(item.rap)));
       const roli = el("div", "assetPrice roli");
       roli.title = item.rolimonsValue == null ? "No Rolimons value; trade totals use RAP" : "Rolimons value";
-      roli.append(el("span", "", "Roli"), el("strong", "", priceText(item.rolimonsValue)));
+      roli.setAttribute("aria-label", "Rolimons value: " + priceText(item.rolimonsValue));
+      roli.append(symbol("roli"), el("strong", "", priceText(item.rolimonsValue)));
+      const link = rolimonsLink(item);
+      if (link) roli.append(link);
       card.append(thumb(item), el("div", "assetName", item.name), rap, roli);
       preview.append(card);
     }
@@ -315,23 +372,28 @@
     const preview = el("div", "preview");
     const gave = el("div");
     const got = el("div");
+    const gaveLabel = el("div", "sideLabel");
+    const gotLabel = el("div", "sideLabel");
     const gavePreview = el("div", "tiles");
     const gotPreview = el("div", "tiles");
-    gave.append(el("div", "sideLabel", "You gave"), gavePreview);
-    got.append(el("div", "sideLabel", "You got"), gotPreview);
-    preview.append(gave, got);
-    summary.append(top, metrics, preview, el("span", "hint", "Full names and trade ID"));
+    gave.append(gaveLabel, gavePreview);
+    got.append(gotLabel, gotPreview);
+    preview.append(gave, metrics, got);
+    summary.append(top, preview, el("span", "hint", "Full names and trade ID"));
     const expanded = el("div", "expanded");
     const gaveColumn = el("div");
     const gotColumn = el("div");
+    const gaveFullLabel = el("div", "sideLabel");
+    const gotFullLabel = el("div", "sideLabel");
     const gaveFull = el("div");
     const gotFull = el("div");
-    gaveColumn.append(el("div", "sideLabel", "You gave"), gaveFull);
-    gotColumn.append(el("div", "sideLabel", "You got"), gotFull);
+    gaveColumn.append(gaveFullLabel, gaveFull);
+    gotColumn.append(gotFullLabel, gotFull);
     expanded.append(gaveColumn, gotColumn, el("div", "tradeId", "Trade #" + entry.id));
     card.append(summary, expanded);
-    entry.ui = { card, badge, value, rap, gavePreview, gotPreview, gaveFull, gotFull };
+    entry.ui = { card, badge, value, rap, gaveLabel, gotLabel, gaveFullLabel, gotFullLabel, gavePreview, gotPreview, gaveFull, gotFull };
     setStatusBadge(entry);
+    setSideHeadings(entry);
     renderOffer(entry, "gave");
     renderOffer(entry, "got");
     return card;
@@ -370,6 +432,7 @@
     }
     entry.actorId = data.actorId;
     setStatusBadge(entry);
+    setSideHeadings(entry);
     if (!data.score) return;
     entry.score = data.score;
     paintMetric(entry.ui.value, "Value", data.score.valueDelta, data.score.valuePercent);

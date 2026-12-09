@@ -12,7 +12,7 @@ No build step needed.
 ## What it shows
 
 - Past trades with the person you're trading with, newest first. This includes sent, received, countered, declined, completed and expired trades. If Roblox only says inactive, RoMemory does too.
-- Each item shows its Roblox RAP and Rolimons value below the image. The trade also shows the value and RAP difference and win/loss percentage from your side. RoValk isn't required. If an item has no Rolimons value, its trade total uses RAP instead and the item shows a dash for Roli.
+- Each item shows its Roblox RAP and Rolimons value below the image. The small link beside the Rolimons value opens that item's Rolimons page. The RAP and Value bars sit between the two item sides and show the difference and win/loss percentage from your side. RoValk isn't required. If an item has no Rolimons value, its trade total uses RAP instead and the item shows a dash.
 
 ## Read only
 
@@ -30,4 +30,4 @@ An extension with access to Roblox could add trade actions in a future update, s
 ## Sources
 
 - [Roblox trade API reference](https://create.roblox.com/docs/cloud/reference/features/trades)
-- [RoValk's public source](https://github.com/KDJDEV/RoValk) for the item feed and trade format.
+- [RoValk's public source](https://github.com/KDJDEV/RoValk) for the item feed, trade format and Rolimons icon shapes. Its license is in [LICENSES/RoValk.txt](LICENSES/RoValk.txt).
