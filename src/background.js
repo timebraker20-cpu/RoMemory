@@ -8,7 +8,7 @@ let userUntil = 0;
 let nextTradeRequest = 0;
 
 async function readJson(url, credentials = "include") {
-  // keep requests here so its easy to see they only read stuff
+  // keep requests here so its easy to check read data ONLY
   for (let attempt = 0; attempt < 2; attempt++) {
     if (new URL(url).hostname === "trades.roblox.com") {
       const start = Math.max(Date.now(), nextTradeRequest);
