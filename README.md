@@ -2,17 +2,17 @@
 
 ## Install
 
-1. Open `chrome://extensions` (or `edge://extensions`).
+1. Open `chrome://extensions`, `edge://extensions`, or `opera://extensions`.
 2. Enable Developer mode.
 3. Click **Load unpacked** and pick this folder.
-4. Sign in to Roblox and open a trade page. The panel shows up on the right. **×** hides it and **↻** refreshes it.
+4. Sign in to Roblox and open a trade page. Your history shows below the trade details. Use **Hide** or **Refresh** at the top of that section.
 
 No build step needed.
 
 ## What it shows
 
 - Past trades with the person you're trading with, newest first. This includes sent, received, countered, declined, completed and expired trades. If Roblox only says inactive, RoMemory does too.
-- What you gave and got, plus the value and RAP difference from your side. It uses current Rolimons data like RoValk does, but RoValk isn't required. If Rolimons is unavailable, it tries Roblox RAP. Missing prices show as a dash.
+- Item images and what you gave and got, plus the value and RAP difference from your side. It uses current Rolimons data like RoValk does, but RoValk isn't required. If Rolimons is unavailable, it tries Roblox RAP. Missing prices show as a dash.
 
 ## Read only
 

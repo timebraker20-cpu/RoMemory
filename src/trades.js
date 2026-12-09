@@ -66,13 +66,18 @@ function scoreOffer(offer, catalog) {
   let completeValue = true;
   let completeRap = true;
   const names = [];
+  const scoredItems = [];
 
   for (const item of items) {
+    const id = Number(item?.assetId ?? item?.itemTarget?.targetId);
+    const type = item?.itemType ?? item?.assetType ?? item?.itemTarget?.itemType;
+    const bundle = type === 2 || type === "Bundle";
     const entry = itemEntry(item, catalog);
     const currentRap = amount(entry?.[2]) ?? amount(item?.recentAveragePrice);
     const currentValue = amount(entry?.[4]) ?? amount(entry?.[3]) ?? currentRap;
     const name = item?.name ?? item?.assetName ?? entry?.[0] ?? `Item ${item?.assetId ?? item?.itemTarget?.targetId ?? "?"}`;
     names.push(String(name));
+    scoredItems.push({ id: Number.isSafeInteger(id) && id > 0 ? id : null, bundle, name: String(name), value: currentValue, rap: currentRap });
     if (currentValue === null) completeValue = false;
     else value += currentValue;
     if (currentRap === null) completeRap = false;
@@ -84,7 +89,8 @@ function scoreOffer(offer, catalog) {
     value: completeValue ? value + robux : null,
     rap: completeRap ? rap + robux : null,
     robux,
-    names
+    names,
+    items: scoredItems
   };
 }
 

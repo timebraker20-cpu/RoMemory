@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "RoMemory - Roblox Trade History",
   "short_name": "RoMemory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See your past trades with the person you're trading with.",
   "background": {
     "service_worker": "src/background.js",
@@ -11,6 +11,7 @@
   "host_permissions": [
     "https://trades.roblox.com/*",
     "https://users.roblox.com/*",
+    "https://thumbnails.roblox.com/*",
     "https://api.rolimons.com/*"
   ],
   "content_scripts": [

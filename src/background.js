@@ -91,6 +91,34 @@ async function handle(message) {
     return { partnerId: otherUserId(detail, me.id) };
   }
 
+  if (message.type === "thumbnails") {
+    const assets = message.assets;
+    const bundles = message.bundles;
+    if (!Array.isArray(assets) || !Array.isArray(bundles) || assets.length > 100 || bundles.length > 100 ||
+        [...assets, ...bundles].some(id => !validId(id))) {
+      throw new Error("Invalid thumbnail request.");
+    }
+    const load = async (ids, path, key, bundle) => {
+      if (!ids.length) return [];
+      const url = new URL(`https://thumbnails.roblox.com${path}`);
+      url.searchParams.set(key, ids.join(","));
+      url.searchParams.set("size", "150x150");
+      url.searchParams.set("format", "Png");
+      url.searchParams.set("isCircular", "false");
+      if (!bundle) url.searchParams.set("returnPolicy", "PlaceHolder");
+      const result = await readJson(url.toString(), "omit");
+      return (result.data ?? []).filter(image => image.state === "Completed" &&
+        /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//i.test(image.imageUrl)).map(image => ({
+          id: image.targetId, bundle, url: image.imageUrl
+        }));
+    };
+    const [assetImages, bundleImages] = await Promise.all([
+      load(assets, "/v1/assets", "assetIds", false),
+      load(bundles, "/v1/bundles/thumbnails", "bundleIds", true)
+    ]);
+    return [...assetImages, ...bundleImages];
+  }
+
   if (message.type === "page") {
     const partnerId = validId(message.partnerId);
     const bucket = message.bucket;
