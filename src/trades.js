@@ -70,6 +70,7 @@ function itemEntry(item, catalog) {
 }
 
 function amount(value) {
+  if (value == null || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
@@ -89,11 +90,12 @@ function scoreOffer(offer, catalog) {
     const type = item?.itemType ?? item?.assetType ?? item?.itemTarget?.itemType;
     const bundle = type === 2 || type === "Bundle";
     const entry = itemEntry(item, catalog);
-    const currentRap = amount(entry?.[2]) ?? amount(item?.recentAveragePrice);
-    const currentValue = amount(entry?.[4]) ?? amount(entry?.[3]) ?? currentRap;
-    const name = item?.name ?? item?.assetName ?? entry?.[0] ?? `Item ${item?.assetId ?? item?.itemTarget?.targetId ?? "?"}`;
+    const currentRap = amount(item?.recentAveragePrice) ?? amount(entry?.[2]);
+    const rolimonsValue = amount(entry?.[4]) ?? amount(entry?.[3]);
+    const currentValue = rolimonsValue ?? currentRap;
+    const name = item?.name ?? item?.assetName ?? item?.itemName ?? entry?.[0] ?? `Item ${item?.assetId ?? item?.itemTarget?.targetId ?? "?"}`;
     names.push(String(name));
-    scoredItems.push({ id: Number.isSafeInteger(id) && id > 0 ? id : null, bundle, name: String(name), value: currentValue, rap: currentRap });
+    scoredItems.push({ id: Number.isSafeInteger(id) && id > 0 ? id : null, bundle, name: String(name), value: currentValue, rap: currentRap, rolimonsValue });
     if (currentValue === null) completeValue = false;
     else value += currentValue;
     if (currentRap === null) completeRap = false;

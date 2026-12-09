@@ -12,7 +12,7 @@ No build step needed.
 ## What it shows
 
 - Past trades with the person you're trading with, newest first. This includes sent, received, countered, declined, completed and expired trades. If Roblox only says inactive, RoMemory does too.
-- Item images and what you gave and got, plus the value and RAP difference and win/loss percentage from your side. It uses current Rolimons data like RoValk does, but RoValk isn't required. If Rolimons is unavailable, it tries Roblox RAP. Missing prices show as a dash.
+- Each item shows its Roblox RAP and Rolimons value below the image. The trade also shows the value and RAP difference and win/loss percentage from your side. RoValk isn't required. If an item has no Rolimons value, its trade total uses RAP instead and the item shows a dash for Roli.
 
 ## Read only
 

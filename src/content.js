@@ -8,7 +8,7 @@
       :host {
         display: block;
         color: #f7f7f8;
-        font-size: 14px;
+        font-size: 15px;
         line-height: 1.4;
         --rm-line: #3c3e44;
         --rm-card: #2d2f30;
@@ -28,51 +28,59 @@
       .shell { width: 100%; }
       :host([data-place="bottom"]) .shell { border-top: 1px solid var(--rm-line); padding-top: 18px; }
       .heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-      .tag { color: var(--rm-muted); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-      h2 { margin: 3px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700; color: inherit; }
-      .subtitle { margin: 5px 0 0; color: var(--rm-muted); font-size: 12px; }
+      .tag { color: var(--rm-muted); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+      h2 { margin: 3px 0 0; font-size: 21px; line-height: 1.2; font-weight: 700; color: inherit; }
+      .subtitle { margin: 5px 0 0; color: var(--rm-muted); font-size: 13px; }
       .controls { display: flex; gap: 8px; flex: none; }
-      .controls button { border: 0; border-radius: 0; padding: 6px 9px; background: var(--rm-card); color: inherit; }
+      .controls button { border: 0; border-radius: 0; padding: 7px 10px; background: var(--rm-card); color: inherit; font-size: 13px; }
       .controls button:hover { filter: brightness(1.2); }
-      .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 12px; }
-      .list { max-height: min(720px, calc(100vh - 230px)); overflow-y: auto; padding-right: 5px; }
+      .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 13px; }
+      .list { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
       .card { margin: 0 0 8px; background: var(--rm-card); overflow: hidden; }
-      .card > summary { display: block; padding: 12px 14px; cursor: pointer; list-style: none; }
+      .card > summary { display: block; padding: 15px; cursor: pointer; list-style: none; }
       .card > summary::-webkit-details-marker { display: none; }
       .card > summary:hover { filter: brightness(1.08); }
       .cardTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .badge { padding: 3px 6px; background: #41434c; color: #fff; font-size: 11px; font-weight: 700; }
+      .badge { padding: 4px 7px; background: #41434c; color: #fff; font-size: 13px; font-weight: 700; }
       .badge.completed { background: #175e42; color: #b5f5d1; }
       .badge.declined, .badge.expired { background: #703b3c; color: #ffe0df; }
       .badge.countered { background: #695423; color: #fff1bd; }
-      time { color: var(--rm-muted); font-size: 11px; }
-      .metrics { display: flex; gap: 8px; margin: 9px 0 12px; font-size: 12px; font-weight: 700; }
-      .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 28px; padding: 3px 5px; background: var(--rm-tile); color: inherit; white-space: nowrap; }
-      .metric svg { flex: none; width: 18px; height: 18px; margin-right: 2px; }
+      time { color: var(--rm-muted); font-size: 12px; }
+      .metrics { display: flex; gap: 8px; margin: 12px 0 15px; font-size: 14px; font-weight: 700; }
+      .metric { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 36px; padding: 5px 6px; background: var(--rm-tile); color: inherit; white-space: nowrap; }
+      .metric svg { flex: none; width: 20px; height: 20px; margin-right: 3px; }
       .metric.win svg { color: #20d742; }
       .metric.loss svg { color: #d72020; transform: rotate(180deg); }
       .metricText { overflow: hidden; text-overflow: ellipsis; }
-      .preview { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-      .sideLabel { margin-bottom: 6px; color: var(--rm-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
-      .tiles { display: flex; align-items: center; gap: 4px; min-height: 46px; }
-      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: 43px; height: 43px; background: var(--rm-tile); color: var(--rm-muted); font-size: 11px; overflow: hidden; }
+      .preview { display: flex; flex-direction: column; gap: 14px; }
+      .sideLabel { margin-bottom: 7px; color: var(--rm-muted); font-size: 14px; font-weight: 700; text-transform: uppercase; }
+      .tiles { display: flex; align-items: stretch; gap: 8px; min-height: 80px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
+      .asset { flex: 0 0 118px; min-width: 0; }
+      .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: 108px; height: 108px; background: var(--rm-tile); color: var(--rm-muted); font-size: 14px; overflow: hidden; }
+      .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; }
+      .assetPrice { display: flex; justify-content: space-between; gap: 3px; color: var(--rm-muted); font-size: 14px; white-space: nowrap; }
+      .assetPrice strong { color: inherit; font-weight: 700; }
+      .assetPrice.roli strong { color: #42bfff; }
+      :host([data-light="true"]) .assetPrice.roli strong { color: #006ea7; }
       .thumb img { width: 100%; height: 100%; object-fit: contain; }
-      .extra { color: var(--rm-muted); font-size: 11px; white-space: nowrap; }
-      .hint { display: block; margin-top: 10px; color: var(--rm-muted); font-size: 11px; }
+      .thumb.cash { font-size: 28px; font-weight: 700; }
+      .extra { color: var(--rm-muted); font-size: 13px; white-space: nowrap; }
+      .hint { display: block; margin-top: 11px; color: var(--rm-muted); font-size: 12px; }
       .hint::before { content: "› "; font-size: 15px; line-height: 0; }
       .card[open] .hint::before { content: "⌄ "; }
       .expanded { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 14px 14px; border-top: 1px solid var(--rm-line); }
       .item { display: flex; align-items: center; gap: 8px; margin: 8px 0; min-width: 0; }
       .item .thumb { width: 35px; height: 35px; }
       .itemText { min-width: 0; }
-      .itemName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
-      .itemPrices { color: var(--rm-muted); font-size: 10px; }
-      .robux { display: inline-block; margin-top: 5px; color: var(--rm-muted); font-size: 11px; }
-      .tradeId { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--rm-line); color: var(--rm-muted); font-size: 11px; }
-      .note { margin: 11px 0 0; color: var(--rm-muted); font-size: 11px; }
+      .itemName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+      .itemPrices { color: var(--rm-muted); font-size: 12px; }
+      .robux { display: inline-block; margin-top: 5px; color: var(--rm-muted); font-size: 13px; }
+      .tradeId { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--rm-line); color: var(--rm-muted); font-size: 12px; }
+      .note { margin: 11px 0 0; color: var(--rm-muted); font-size: 12px; }
       [hidden] { display: none !important; }
       :host([data-compact="true"]) .heading { flex-wrap: wrap; }
-      :host([data-compact="true"]) .preview, :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
+      :host([data-compact="true"]) .controls { width: 100%; justify-content: flex-end; }
+      :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
       @media (max-width: 520px) {
         .heading { flex-wrap: wrap; }
       }
@@ -85,7 +93,7 @@
       <div class="body">
         <div class="status" role="status">Finding the current trader…</div>
         <div class="list"></div>
-        <p class="note">Current Rolimons values and RAP · Robux before fees</p>
+        <p class="note">RAP = Roblox · Roli = Rolimons · Robux before fees</p>
       </div>
     </section>`;
 
@@ -147,8 +155,8 @@
       .map(node => node.getBoundingClientRect());
     const left = offers.length && !countering ? Math.min(...offers.map(offer => offer.left)) : rect.left;
     const right = offers.length && !countering ? Math.max(...offers.map(offer => offer.right)) : rect.right;
-    const sideLeft = right + 24;
-    const sideWidth = Math.min(520, window.innerWidth - sideLeft - 24);
+    const sideLeft = right + 16;
+    const sideWidth = Math.min(580, window.innerWidth - sideLeft - 12);
     const beside = !countering && sideWidth >= 340;
     const width = beside ? sideWidth : Math.min(700, Math.max(right - left, rect.width), window.innerWidth - left - 24);
     const x = beside ? sideLeft : left;
@@ -160,7 +168,7 @@
     host.style.width = Math.max(280, Math.round(width)) + "px";
     host.style.zIndex = "10";
     host.dataset.place = beside ? "side" : "bottom";
-    host.dataset.compact = width < 370 ? "true" : "false";
+    host.dataset.compact = width < 520 ? "true" : "false";
     host.style.fontFamily = getComputedStyle(target).fontFamily;
     const color = getComputedStyle(target).color.match(/\d+/g)?.slice(0, 3).map(Number);
     host.dataset.light = color && color.reduce((sum, channel) => sum + channel, 0) < 390 ? "true" : "false";
@@ -201,6 +209,10 @@
 
   function deltaText(value) {
     return value == null ? "—" : (value > 0 ? "+" : "") + number.format(value);
+  }
+
+  function priceText(value) {
+    return value == null ? "—" : number.format(value);
   }
 
   function badgeClass(label) {
@@ -252,16 +264,30 @@
       preview.append(el("span", "extra", "Loading items…"));
       return;
     }
-    if (!offer.items.length) preview.append(el("span", "extra", "No items"));
-    for (const item of offer.items.slice(0, 4)) preview.append(thumb(item));
-    if (offer.items.length > 4) preview.append(el("span", "extra", "+" + (offer.items.length - 4)));
-    if (offer.robux) preview.append(el("span", "extra", "R$ " + number.format(offer.robux)));
+    if (!offer.items.length && !offer.robux) preview.append(el("span", "extra", "No items"));
+    for (const item of offer.items) {
+      const card = el("div", "asset");
+      card.title = item.name;
+      const rap = el("div", "assetPrice");
+      rap.title = "Roblox recent average price";
+      rap.append(el("span", "", "RAP"), el("strong", "", priceText(item.rap)));
+      const roli = el("div", "assetPrice roli");
+      roli.title = item.rolimonsValue == null ? "No Rolimons value; trade totals use RAP" : "Rolimons value";
+      roli.append(el("span", "", "Roli"), el("strong", "", priceText(item.rolimonsValue)));
+      card.append(thumb(item), el("div", "assetName", item.name), rap, roli);
+      preview.append(card);
+    }
+    if (offer.robux) {
+      const cash = el("div", "asset");
+      cash.append(el("span", "thumb cash", "R$"), el("div", "assetName", "Robux"), el("div", "assetPrice", "R$ " + number.format(offer.robux)));
+      preview.append(cash);
+    }
     for (const item of offer.items) {
       const row = el("div", "item");
       const info = el("div", "itemText");
       info.append(
         el("div", "itemName", item.name),
-        el("div", "itemPrices", "Value " + deltaText(item.value) + " · RAP " + deltaText(item.rap))
+        el("div", "itemPrices", "RAP " + priceText(item.rap) + " · Roli " + priceText(item.rolimonsValue))
       );
       row.append(thumb(item), info);
       full.append(row);
@@ -288,7 +314,7 @@
     gave.append(el("div", "sideLabel", "You gave"), gavePreview);
     got.append(el("div", "sideLabel", "You got"), gotPreview);
     preview.append(gave, got);
-    summary.append(top, metrics, preview, el("span", "hint", "View items"));
+    summary.append(top, metrics, preview, el("span", "hint", "Full names and trade ID"));
     const expanded = el("div", "expanded");
     const gaveColumn = el("div");
     const gotColumn = el("div");
