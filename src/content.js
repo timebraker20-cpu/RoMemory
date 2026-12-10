@@ -31,11 +31,10 @@
       .heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
       .tag { color: var(--rm-muted); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
       h2 { margin: 3px 0 0; font-size: 21px; line-height: 1.2; font-weight: 700; color: inherit; }
-      .subtitle { margin: 5px 0 0; color: var(--rm-muted); font-size: 13px; }
+      .resultCount { margin: 5px 0 0; color: var(--rm-muted); font-size: 14px; }
       .controls { display: flex; gap: 8px; flex: none; }
       .controls button { border: 0; border-radius: 0; padding: 7px 10px; background: var(--rm-card); color: inherit; font-size: 13px; }
       .controls button:hover { filter: brightness(1.2); }
-      .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 13px; }
       .historyList { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
       .historyRow { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 80px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--rm-line); background: transparent; color: inherit; text-align: left; }
       .historyRow:hover, .historyRow:focus-visible { background: var(--rm-card); outline: none; }
@@ -100,11 +99,10 @@
     </style>
     <section class="shell" aria-label="RoMemory trade history">
       <div class="heading">
-        <div><div class="tag">RoMemory</div><h2>Previous trades with <span class="partner">this trader</span></h2><p class="subtitle"><span class="count">0 trades</span> · newest first</p></div>
+        <div><div class="tag">RoMemory</div><h2>Previous trades with <span class="partner">this trader</span></h2><p class="resultCount" role="status">0 Results</p></div>
         <div class="controls"><button class="openAll" type="button">Open all trades</button><button class="toggle" type="button" aria-expanded="true">Hide</button></div>
       </div>
       <div class="body">
-        <div class="status" role="status">Finding the current trader…</div>
         <div class="historyList"></div>
         <div class="list" hidden></div>
       </div>
@@ -113,8 +111,7 @@
   const $ = selector => shadow.querySelector(selector);
   const list = $(".list");
   const historyList = $(".historyList");
-  const status = $(".status");
-  const count = $(".count");
+  const count = $(".resultCount");
   const partnerName = $(".partner");
   const entries = new Map();
   const thumbUrls = new Map();
@@ -152,7 +149,8 @@
   }
 
   function showStatus(message) {
-    status.textContent = message;
+    if (message) count.title = message;
+    else count.removeAttribute("title");
   }
 
   function mount() {
@@ -529,7 +527,7 @@
     const fragment = document.createDocumentFragment();
     for (const entry of ordered) fragment.append(entry.rowUi?.row ?? makeRow(entry));
     historyList.replaceChildren(fragment);
-    count.textContent = entries.size + " past trade" + (entries.size === 1 ? "" : "s");
+    count.textContent = number.format(entries.size) + (entries.size === 1 ? " Result" : " Results");
     updateView();
   }
 
@@ -695,7 +693,7 @@
     if (incomplete) showStatus("Partial history: " + failure);
     else if (detailErrors) showStatus(detailErrors + " trade detail" + (detailErrors === 1 ? "" : "s") + " could not be loaded.");
     else if (imageErrors) showStatus("History loaded, but some item images could not be loaded.");
-    else showStatus("All " + number.format(checked) + " visible trades checked.");
+    else showStatus("");
   }
 
   async function detectContext(force = false) {

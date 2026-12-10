@@ -23,7 +23,7 @@ An extension with access to Roblox could add trade actions in a future update, s
 ## Limits
 
 - Values and RAP are current, not what the items were worth when the trade happened. Robux is shown before fees.
-- Large histories can take a while. If Roblox rate limits the scan or an API call fails, the panel marks the result as partial.
+- Large histories can take a while. If Roblox rate limits the scan or an API call fails, hover over the result count to see the scan status.
 - Roblox may only show a trade's latest status, so earlier steps in a counter chain may be missing.
 
 ## Sources
