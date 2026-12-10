@@ -37,23 +37,23 @@
       .controls button:hover { filter: brightness(1.2); }
       .status { margin: 10px 0 13px; color: var(--rm-muted); font-size: 13px; }
       .historyList { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
-      .historyRow { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 67px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--rm-line); background: transparent; color: inherit; text-align: left; }
+      .historyRow { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 80px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--rm-line); background: transparent; color: inherit; text-align: left; }
       .historyRow:hover, .historyRow:focus-visible { background: var(--rm-card); outline: none; }
-      .avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: var(--rm-tile); color: var(--rm-muted); font-weight: 700; }
+      .avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: var(--rm-tile); color: var(--rm-muted); font-size: 17px; font-weight: 700; }
       .avatar img { width: 100%; height: 100%; object-fit: cover; }
       .rowPerson { flex: 1; min-width: 0; }
-      .rowName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
-      .rowStatus { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 5px; border-radius: 7px; background: #454750; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.2; vertical-align: middle; }
+      .rowName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; }
+      .rowStatus { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 7px; border-radius: 7px; background: #454750; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; vertical-align: middle; }
       .rowStatus.completed { background: #247d54; }
       .rowStatus.declined, .rowStatus.expired { background: #a34d50; }
       .rowStatus.countered { background: #866e2e; }
-      .rowRight { flex: none; min-width: 82px; text-align: right; }
-      .rowTime { display: block; margin-bottom: 3px; font-size: 11px; }
-      .rowValues { display: flex; align-items: stretch; justify-content: flex-end; gap: 6px; }
-      .rowBar { flex: none; width: 10px; min-height: 38px; border-radius: 6px 0 0 0; background: #72757d; }
+      .rowRight { flex: none; min-width: 104px; text-align: right; }
+      .rowTime { display: block; margin-bottom: 4px; font-size: 12px; }
+      .rowValues { display: flex; align-items: stretch; justify-content: flex-end; gap: 8px; }
+      .rowBar { flex: none; width: 12px; min-height: 44px; border-radius: 7px 0 0 0; background: #72757d; }
       .rowBar.win { background: #20d742; }
       .rowBar.loss { background: #d72020; }
-      .rowAmounts { display: flex; flex-direction: column; min-width: 58px; font-size: 13px; font-weight: 700; line-height: 19px; }
+      .rowAmounts { display: flex; flex-direction: column; min-width: 67px; font-size: 15px; font-weight: 700; line-height: 22px; }
       .rowAmounts span + span { border-top: 1px solid var(--rm-line); }
       .list { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
       .card { margin: 0 0 8px; background: var(--rm-card); overflow: hidden; }
