@@ -130,6 +130,9 @@
   let selectedHistoryId = null;
   let partnerAvatarUrl = null;
   let robuxSprite = null;
+  let pendingTrade = null;
+  let lastReadyTradeId = null;
+  let lastReadyDetail = null;
 
   function call(message) {
     return new Promise((resolve, reject) => {
@@ -220,6 +223,44 @@
     const row = document.querySelector("#trades-web-app .trade-row.selected, #trades-web-app .trade-row.active, #trades-web-app .trade-row[aria-selected='true']");
     const id = Number(row?.getAttribute("rolimonsTradeId") ?? row?.getAttribute("data-trade-id"));
     return Number.isSafeInteger(id) && id > 0 ? id : null;
+  }
+
+  function visibleTradeDetail() {
+    const app = document.querySelector("#trades-web-app");
+    return [...(app?.querySelectorAll(".trade-request-react, .trades-list-detail, .trade-list-detail") ?? [])]
+      .find(node => node.getClientRects().length && !node.closest(".trade-row")) ?? null;
+  }
+
+  function detailSnapshot(detail) {
+    return {
+      node: detail,
+      html: detail ? [...detail.querySelectorAll(".trade-list-detail-offer, .trade-request-window-offer")]
+        .map(offer => offer.outerHTML).join("") : ""
+    };
+  }
+
+  function tradeDetailReady(tradeId) {
+    const detail = visibleTradeDetail();
+    if (!detail) return false;
+    const detailId = Number(detail.getAttribute("rolimonsTradeId") ?? detail.getAttribute("data-trade-id"));
+    if (Number.isSafeInteger(detailId) && detailId > 0 && detailId !== tradeId) return false;
+    const offers = [...detail.querySelectorAll(".trade-list-detail-offer, .trade-request-window-offer")]
+      .filter(offer => offer.getClientRects().length);
+    if (offers.length < 2 || detail.querySelector("[aria-busy='true'], [role='progressbar']")) return false;
+    if (!detail.querySelector("a[href*='/users/']")) return false;
+    if (pendingTrade?.id === tradeId) {
+      const now = detailSnapshot(detail);
+      if (now.node === pendingTrade.before.node && now.html === pendingTrade.before.html && !pendingTrade.offerChanged) return false;
+    }
+    return true;
+  }
+
+  function stopHistory() {
+    if (!currentKey) return;
+    currentKey = "";
+    run++;
+    entries.clear();
+    redraw();
   }
 
   function dateText(entry) {
@@ -697,7 +738,6 @@
   }
 
   async function detectContext(force = false) {
-    mount();
     if (detecting) {
       detectAgain = true;
       detectAgainFresh ||= force;
@@ -706,12 +746,31 @@
     detecting = true;
     const thisDetect = ++detect;
     try {
-      if (!myId || force) myId = (await call({ type: "identity", fresh: force })).id;
-      if (thisDetect !== detect) return;
       const path = location.pathname;
       const profile = path.match(/\/users\/(\d+)\/trade(?:\/|$)/);
       const trade = path.match(/\/trades\/(\d+)(?:\/|$)/);
       const activeTradeId = trade ? Number(trade[1]) : selectedTradeId();
+      if (activeTradeId && lastReadyTradeId && activeTradeId !== lastReadyTradeId && pendingTrade?.id !== activeTradeId) {
+        pendingTrade = { id: activeTradeId, before: lastReadyDetail, offerChanged: false };
+      }
+      if (pendingTrade && pendingTrade.id !== activeTradeId) {
+        stopHistory();
+        host.hidden = true;
+        return;
+      }
+      if (activeTradeId && !tradeDetailReady(activeTradeId)) {
+        stopHistory();
+        host.hidden = true;
+        return;
+      }
+      if (activeTradeId) {
+        lastReadyTradeId = activeTradeId;
+        lastReadyDetail = detailSnapshot(visibleTradeDetail());
+        pendingTrade = null;
+      }
+      mount();
+      if (!myId || force) myId = (await call({ type: "identity", fresh: force })).id;
+      if (thisDetect !== detect) return;
       let partnerId = profile ? Number(profile[1]) : selectedPartner();
       if (!partnerId && activeTradeId) {
         if (routePartner?.tradeId === activeTradeId) partnerId = routePartner.partnerId;
@@ -722,12 +781,7 @@
       }
       if (thisDetect !== detect || path !== location.pathname) return;
       if (!partnerId || partnerId === myId) {
-        if (currentKey) {
-          currentKey = "";
-          run++;
-          entries.clear();
-          redraw();
-        }
+        stopHistory();
         partnerName.textContent = "this trader";
         showStatus("Open or select a trade to see your history with that person.");
         host.hidden = true;
@@ -737,7 +791,11 @@
       const key = myId + ":" + partnerId + ":" + (activeTradeId ?? "");
       if (!force && key === currentKey) return;
       currentKey = key;
-      loadHistory(partnerId, activeTradeId);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (key === currentKey && (!activeTradeId || tradeDetailReady(activeTradeId))) {
+          loadHistory(partnerId, activeTradeId);
+        }
+      }));
     } catch (error) {
       if (thisDetect === detect) showStatus(error.message);
     } finally {
@@ -772,7 +830,26 @@
     event.currentTarget.textContent = body.hidden ? "Show" : "Hide";
     event.currentTarget.setAttribute("aria-expanded", String(!body.hidden));
   });
-  new MutationObserver(scheduleDetect).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", event => {
+    const row = event.target.closest?.("#trades-web-app .trade-row");
+    const id = Number(row?.getAttribute("rolimonsTradeId") ?? row?.getAttribute("data-trade-id"));
+    if (!Number.isSafeInteger(id) || id < 1 || id === selectedTradeId()) return;
+    pendingTrade = { id, before: detailSnapshot(visibleTradeDetail()), offerChanged: false };
+    stopHistory();
+    host.hidden = true;
+    scheduleDetect();
+  }, true);
+  new MutationObserver(records => {
+    if (pendingTrade?.before.node && records.some(record => record.type !== "attributes" &&
+      pendingTrade.before.node.contains(record.target) &&
+      record.target.closest?.(".trade-list-detail-offer, .trade-request-window-offer"))) {
+      pendingTrade.offerChanged = true;
+    }
+    scheduleDetect();
+  }).observe(document.body, {
+    childList: true, characterData: true, attributes: true,
+    attributeFilter: ["aria-busy", "aria-selected", "class"], subtree: true
+  });
   window.addEventListener("resize", scheduleDetect);
   window.addEventListener("scroll", scheduleDetect, { passive: true });
   let lastUrl = location.href;
