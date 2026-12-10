@@ -56,10 +56,7 @@
       .rowAmounts { display: flex; flex-direction: column; min-width: 67px; font-size: 15px; font-weight: 700; line-height: 22px; }
       .rowAmounts span + span { border-top: 1px solid var(--rm-line); }
       .list { max-height: min(780px, calc(100vh - 205px)); overflow-y: auto; padding-right: 5px; }
-      .card { margin: 0 0 8px; background: var(--rm-card); overflow: hidden; }
-      .card > summary { display: block; padding: 15px; cursor: pointer; list-style: none; }
-      .card > summary::-webkit-details-marker { display: none; }
-      .card > summary:hover { filter: brightness(1.08); }
+      .card { margin: 0 0 8px; padding: 15px; background: var(--rm-card); overflow: hidden; }
       .cardTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .cardStart { display: flex; align-items: center; gap: 7px; min-width: 0; }
       .backArrow { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: inherit; }
@@ -78,11 +75,11 @@
       .metric.loss svg { color: #d72020; transform: rotate(180deg); }
       .metricText { font-weight: 400; overflow-wrap: anywhere; }
       .preview { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-      .sideLabel { margin-bottom: 9px; color: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; }
+      .sideLabel { margin-bottom: 9px; color: inherit; font-size: clamp(18px, 1.05vw, 20px); font-weight: 700; line-height: 1.2; }
       .tiles { display: flex; align-items: stretch; gap: 8px; min-height: 80px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
       .asset { flex: 0 0 var(--rm-item-width); min-width: 0; }
       .thumb { display: flex; align-items: center; justify-content: center; flex: none; width: calc(var(--rm-item-width) - 10px); height: calc(var(--rm-item-width) - 10px); background: var(--rm-tile); color: var(--rm-muted); font-size: 14px; overflow: hidden; }
-      .assetName { height: 38px; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: clamp(13px, .8vw, 15px); font-weight: 700; line-height: 1.25; }
+      .assetName { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.5em; margin: 6px 0 4px; overflow: hidden; color: inherit; font-size: clamp(15px, .9vw, 17px); font-weight: 700; line-height: 1.25; }
       .assetPrice { display: flex; align-items: center; gap: 4px; color: inherit; font-size: clamp(13px, .75vw, 15px); white-space: nowrap; }
       .assetPrice strong { color: inherit; font-weight: 700; }
       .assetPrice .symbol { display: block; flex: none; width: 16px; height: 16px; }
@@ -93,22 +90,10 @@
       .thumb img { width: 100%; height: 100%; object-fit: contain; }
       .thumb.cash { font-size: 28px; font-weight: 700; }
       .extra { color: var(--rm-muted); font-size: 13px; white-space: nowrap; }
-      .hint { display: block; margin-top: 11px; color: var(--rm-muted); font-size: 12px; }
-      .hint::before { content: "› "; font-size: 15px; line-height: 0; }
-      .card[open] .hint::before { content: "⌄ "; }
-      .expanded { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 14px 14px; border-top: 1px solid var(--rm-line); }
-      .item { display: flex; align-items: center; gap: 8px; margin: 8px 0; min-width: 0; }
-      .item .thumb { width: 35px; height: 35px; }
-      .itemText { min-width: 0; }
-      .itemName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
-      .itemPrices { color: var(--rm-muted); font-size: 12px; }
-      .robux { display: inline-block; margin-top: 5px; color: var(--rm-muted); font-size: 13px; }
-      .tradeId { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--rm-line); color: var(--rm-muted); font-size: 12px; }
       [hidden] { display: none !important; }
       :host([data-compact="true"]) .heading { flex-wrap: wrap; }
       :host([data-compact="true"]) .controls { width: 100%; justify-content: flex-end; }
       :host([data-compact="true"]) .metrics { font-size: 14px; }
-      :host([data-compact="true"]) .expanded { grid-template-columns: 1fr; }
       @media (max-width: 520px) {
         .heading { flex-wrap: wrap; }
       }
@@ -267,10 +252,14 @@
     const mask = style.maskImage;
     if ((image && image !== "none") || (mask && mask !== "none")) {
       robuxSprite = {
+        width: Number.parseFloat(style.width) >= 16 ? style.width : "16px",
+        height: Number.parseFloat(style.height) >= 16 ? style.height : "16px",
         backgroundImage: image,
         backgroundPosition: style.backgroundPosition,
         backgroundSize: style.backgroundSize,
         backgroundRepeat: style.backgroundRepeat,
+        backgroundOrigin: style.backgroundOrigin,
+        backgroundClip: style.backgroundClip,
         backgroundColor: style.backgroundColor,
         maskImage: mask,
         maskPosition: style.maskPosition,
@@ -340,8 +329,8 @@
   }
 
   function setSideHeadings(entry) {
-    entry.ui.gaveLabel.textContent = entry.ui.gaveFullLabel.textContent = sideHeading(entry, "gave");
-    entry.ui.gotLabel.textContent = entry.ui.gotFullLabel.textContent = sideHeading(entry, "got");
+    entry.ui.gaveLabel.textContent = sideHeading(entry, "gave");
+    entry.ui.gotLabel.textContent = sideHeading(entry, "got");
   }
 
   function setStatusBadge(entry) {
@@ -366,9 +355,7 @@
     const ui = entry.ui;
     const offer = entry.score?.[side];
     const preview = side === "gave" ? ui.gavePreview : ui.gotPreview;
-    const full = side === "gave" ? ui.gaveFull : ui.gotFull;
     preview.replaceChildren();
-    full.replaceChildren();
     if (!offer) {
       preview.append(el("span", "extra", "Loading items…"));
       return;
@@ -395,23 +382,10 @@
       cash.append(el("span", "thumb cash", "R$"), el("div", "assetName", "Robux"), el("div", "assetPrice", "R$ " + number.format(offer.robux)));
       preview.append(cash);
     }
-    for (const item of offer.items) {
-      const row = el("div", "item");
-      const info = el("div", "itemText");
-      info.append(
-        el("div", "itemName", item.name),
-        el("div", "itemPrices", "RAP " + priceText(item.rap) + " · Roli " + priceText(item.rolimonsValue))
-      );
-      row.append(thumb(item), info);
-      full.append(row);
-    }
-    if (offer.robux) full.append(el("span", "robux", "+ R$ " + number.format(offer.robux)));
-    if (!offer.items.length && !offer.robux) full.append(el("span", "extra", "No items"));
   }
 
   function makeEntry(entry) {
-    const card = el("details", "card");
-    const summary = el("summary");
+    const card = el("article", "card");
     const top = el("div", "cardTop");
     const start = el("span", "cardStart");
     const back = el("button", "backArrow");
@@ -431,9 +405,7 @@
     stroke.setAttribute("stroke-linejoin", "round");
     arrow.append(stroke);
     back.append(arrow);
-    back.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
+    back.addEventListener("click", () => {
       viewMode = "list";
       selectedHistoryId = null;
       updateView();
@@ -455,19 +427,8 @@
     gave.append(gaveLabel, gavePreview);
     got.append(gotLabel, gotPreview);
     preview.append(gave, metrics, got);
-    summary.append(top, preview, el("span", "hint", "Full names and trade ID"));
-    const expanded = el("div", "expanded");
-    const gaveColumn = el("div");
-    const gotColumn = el("div");
-    const gaveFullLabel = el("div", "sideLabel");
-    const gotFullLabel = el("div", "sideLabel");
-    const gaveFull = el("div");
-    const gotFull = el("div");
-    gaveColumn.append(gaveFullLabel, gaveFull);
-    gotColumn.append(gotFullLabel, gotFull);
-    expanded.append(gaveColumn, gotColumn, el("div", "tradeId", "Trade #" + entry.id));
-    card.append(summary, expanded);
-    entry.ui = { card, back, badge, value, rap, gaveLabel, gotLabel, gaveFullLabel, gotFullLabel, gavePreview, gotPreview, gaveFull, gotFull };
+    card.append(top, preview);
+    entry.ui = { card, back, badge, value, rap, gaveLabel, gotLabel, gavePreview, gotPreview };
     setStatusBadge(entry);
     setSideHeadings(entry);
     renderOffer(entry, "gave");
