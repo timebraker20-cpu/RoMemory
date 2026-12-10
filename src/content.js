@@ -61,6 +61,11 @@
       .card > summary::-webkit-details-marker { display: none; }
       .card > summary:hover { filter: brightness(1.08); }
       .cardTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .cardStart { display: flex; align-items: center; gap: 7px; min-width: 0; }
+      .backArrow { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: inherit; }
+      .backArrow svg { width: 16px; height: 16px; }
+      .backArrow:hover { background: var(--rm-tile); }
+      .backArrow:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
       .badge { padding: 4px 7px; background: #41434c; color: #fff; font-size: 13px; font-weight: 700; }
       .badge.completed { background: #175e42; color: #b5f5d1; }
       .badge.declined, .badge.expired { background: #703b3c; color: #ffe0df; }
@@ -327,19 +332,6 @@
     return ["completed", "declined", "expired", "countered"].includes(label.toLowerCase()) ? label.toLowerCase() : "";
   }
 
-  function statusText(entry) {
-    const actor = entry.actorId === myId ? "you"
-      : entry.actorId === entry.partnerId ? "@" + entry.partnerName
-      : null;
-    if (actor && ["Completed", "Declined", "Countered"].includes(entry.label)) {
-      return entry.label + " by " + actor;
-    }
-    if (entry.label === "Completed") return "Completed with @" + entry.partnerName;
-    if (entry.label === "Sent") return "Sent by you";
-    if (entry.label === "Received") return "Received from @" + entry.partnerName;
-    return entry.label;
-  }
-
   function sideHeading(entry, side) {
     const finished = entry.label === "Completed";
     const ended = ["Declined", "Expired", "Countered", "Inactive"].includes(entry.label);
@@ -354,10 +346,7 @@
 
   function setStatusBadge(entry) {
     entry.ui.badge.className = "badge " + badgeClass(entry.label);
-    entry.ui.badge.textContent = statusText(entry);
-    entry.ui.badge.title = !entry.actorId && ["Declined", "Countered"].includes(entry.label)
-      ? "Roblox did not say who took this action."
-      : "";
+    entry.ui.badge.textContent = entry.label;
   }
 
   function thumb(item) {
@@ -424,8 +413,34 @@
     const card = el("details", "card");
     const summary = el("summary");
     const top = el("div", "cardTop");
-    const badge = el("span", "badge " + badgeClass(entry.label), statusText(entry));
-    top.append(badge, el("time", "", dateText(entry)));
+    const start = el("span", "cardStart");
+    const back = el("button", "backArrow");
+    back.type = "button";
+    back.title = "Back to trade list";
+    back.setAttribute("aria-label", "Back to trade list");
+    back.hidden = viewMode !== "single";
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    arrow.setAttribute("viewBox", "0 0 16 16");
+    arrow.setAttribute("aria-hidden", "true");
+    const stroke = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    stroke.setAttribute("d", "m10 3.5-4.5 4.5L10 12.5");
+    stroke.setAttribute("fill", "none");
+    stroke.setAttribute("stroke", "currentColor");
+    stroke.setAttribute("stroke-width", "1.7");
+    stroke.setAttribute("stroke-linecap", "round");
+    stroke.setAttribute("stroke-linejoin", "round");
+    arrow.append(stroke);
+    back.append(arrow);
+    back.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      viewMode = "list";
+      selectedHistoryId = null;
+      updateView();
+    });
+    const badge = el("span", "badge " + badgeClass(entry.label), entry.label);
+    start.append(back, badge);
+    top.append(start, el("time", "", dateText(entry)));
     const metrics = el("div", "metrics");
     const rap = el("span", "metric", "RAP —");
     const value = el("span", "metric", "Value —");
@@ -452,7 +467,7 @@
     gotColumn.append(gotFullLabel, gotFull);
     expanded.append(gaveColumn, gotColumn, el("div", "tradeId", "Trade #" + entry.id));
     card.append(summary, expanded);
-    entry.ui = { card, badge, value, rap, gaveLabel, gotLabel, gaveFullLabel, gotFullLabel, gavePreview, gotPreview, gaveFull, gotFull };
+    entry.ui = { card, back, badge, value, rap, gaveLabel, gotLabel, gaveFullLabel, gotFullLabel, gavePreview, gotPreview, gaveFull, gotFull };
     setStatusBadge(entry);
     setSideHeadings(entry);
     renderOffer(entry, "gave");
@@ -481,7 +496,7 @@
     const ui = entry.rowUi;
     if (!ui) return;
     ui.name.textContent = entry.partnerName || "Trader";
-    ui.status.textContent = statusText(entry);
+    ui.status.textContent = entry.label;
     ui.status.className = "rowStatus " + badgeClass(entry.label);
     ui.time.textContent = relativeAge(entry);
     ui.avatar.replaceChildren();
@@ -496,7 +511,7 @@
     ui.gave.textContent = priceText(gave);
     ui.got.textContent = priceText(got);
     ui.bar.className = "rowBar" + (gave == null || got == null || gave === got ? "" : got > gave ? " win" : " loss");
-    ui.row.title = statusText(entry) + " · " + dateText(entry) + " · open trade details";
+    ui.row.title = entry.label + " · " + dateText(entry) + " · open trade details";
   }
 
   function makeRow(entry) {
@@ -540,7 +555,10 @@
       const ordered = [...entries.values()].sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
       const visible = viewMode === "single" ? ordered.filter(entry => entry.id === selectedHistoryId) : ordered;
       const fragment = document.createDocumentFragment();
-      for (const entry of visible) fragment.append(entry.ui?.card ?? makeEntry(entry));
+      for (const entry of visible) {
+        fragment.append(entry.ui?.card ?? makeEntry(entry));
+        entry.ui.back.hidden = viewMode !== "single";
+      }
       list.replaceChildren(fragment);
     }
   }
@@ -574,10 +592,9 @@
   }
 
   function paintDetails(entry, data) {
-    if (data.label) {
+    if (data.label && (data.label !== "Inactive" || !["Countered", "Declined", "Completed", "Expired"].includes(entry.label))) {
       entry.label = data.label;
     }
-    entry.actorId = data.actorId;
     if (!data.score) {
       paintRow(entry);
       if (entry.ui) {

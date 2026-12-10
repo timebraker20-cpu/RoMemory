@@ -1,4 +1,4 @@
-import { otherUserId, scoreTrade, tradeActorId, tradeLabel, tradeTime, TRADE_TYPES } from "./trades.js";
+import { otherUserId, scoreTrade, tradeLabel, tradeTime, TRADE_TYPES } from "./trades.js";
 
 let catalogCache = null;
 let catalogUntil = 0;
@@ -172,7 +172,6 @@ async function handle(message) {
     return {
       score: scoreTrade(detail, me.id, values),
       label: tradeLabel({ status: detail.status, bucket: message.bucket }),
-      actorId: tradeActorId(detail),
       valuesAvailable: !!values
     };
   }

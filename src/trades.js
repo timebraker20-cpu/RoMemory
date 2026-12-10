@@ -14,10 +14,12 @@ export function tradeLabel(trade) {
   const status = typeof trade.status === "number"
     ? STATUS_NAMES[trade.status]
     : String(trade.status ?? "").trim();
-  const known = ["Completed", "Countered", "Declined", "Expired"]
+  const known = ["Completed", "Countered", "Declined", "Expired", "Inactive"]
     .find(name => name.toLowerCase() === status?.toLowerCase());
   if (known) return known;
-  if (trade.bucket === "outbound") return "Sent";
+  if (["Outbound", "Sent"].some(name => name.toLowerCase() === status?.toLowerCase())) return "Outbound";
+  if (["Inbound", "Received"].some(name => name.toLowerCase() === status?.toLowerCase())) return "Received";
+  if (trade.bucket === "outbound") return "Outbound";
   if (trade.bucket === "inbound") return "Received";
   if (trade.bucket === "completed") return "Completed";
   return "Inactive";
@@ -43,16 +45,6 @@ export function getOffers(detail) {
   return Array.isArray(detail?.offers)
     ? detail.offers
     : [detail?.participantAOffer, detail?.participantBOffer].filter(Boolean);
-}
-
-export function tradeActorId(detail) {
-  const status = tradeLabel({ status: detail?.status, bucket: "inactive" }).toLowerCase();
-  const specific = status === "declined" ? detail?.declinedByUserId ?? detail?.declinedBy?.id
-    : status === "completed" ? detail?.acceptedByUserId ?? detail?.acceptedBy?.id
-    : status === "countered" ? detail?.counteredByUserId ?? detail?.counteredBy?.id
-    : null;
-  const id = Number(specific ?? detail?.statusChangedByUserId ?? detail?.statusChangedBy?.id);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 export function gainPercent(gave, got) {
